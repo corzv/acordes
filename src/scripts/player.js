@@ -148,7 +148,29 @@ function renderLyrics(){
     h += `</div>`;
   });
   el.lyrics.innerHTML = `<div class="lw">${h}</div>`;
+  fitChords();
 }
+/* Espaciado de acordes, medido en la página:
+   - un acorde más ancho que su sílaba no deja hueco: el texto siguiente se acerca por debajo de él;
+   - dos acordes seguidos nunca se tocan (p. ej. "D7 Am7 D7" al final de un renglón). */
+function fitChords(){
+  el.lyrics.querySelectorAll(".ln").forEach(ln => {
+    const sgs = [...ln.querySelectorAll(".sg")];
+    sgs.forEach(sg => sg.style.marginRight = "");
+    const m = sgs.map(sg => { const ch = sg.querySelector(".ch:not(.e)"), tx = sg.querySelector(".tx,.mk"), r = sg.getBoundingClientRect();
+      return {sg, nat: r.width, cw: ch ? ch.getBoundingClientRect().width : 0, tw: tx && tx.offsetParent ? tx.getBoundingClientRect().width : 0}; });
+    m.forEach((x, i) => {
+      if (!x.cw) return;
+      let room = 0, j = i + 1;
+      for (; j < m.length && !m[j].cw; j++) room += m[j].tw;
+      // ancho que debe ocupar esta pieza: lo que pide su texto o lo necesario para no tocar el siguiente acorde
+      const want = j < m.length ? Math.max(x.tw, x.cw + 8 - room) : x.tw;
+      const d = want - x.nat;
+      if (Math.abs(d) > .5) x.sg.style.marginRight = d + "px";
+    });
+  });
+}
+if (document.fonts) document.fonts.ready.then(() => fitChords());
 const loopIco = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg>`;
 function renderBlocks(){
   const flowBlk = SECTIONS.map((s, si) => !s.hasTab ? "" :
