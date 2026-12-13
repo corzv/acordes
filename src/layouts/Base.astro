@@ -1,0 +1,38 @@
+---
+interface Props { title: string; description?: string }
+const { title, description = "Letras, acordes, requintos y adornos para guitarra." } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml">
+<!-- el tema se aplica antes de pintar para que no parpadee -->
+<script is:inline>
+  (function(){
+    // aplica el tema guardado; también al volver con "Atrás" (la página sale de la memoria del
+    // navegador con el tema viejo) y cuando se cambia en otra pestaña
+    var apply = function(){
+      var t; try { t = localStorage.getItem("acordes-theme"); } catch(e){}
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (document.documentElement.dataset.theme !== t){
+        document.documentElement.dataset.theme = t;
+        document.dispatchEvent(new CustomEvent("themechange"));
+      }
+    };
+    apply();
+    addEventListener("pageshow", function(e){ if (e.persisted) apply(); });
+    addEventListener("storage", function(e){ if (e.key === "acordes-theme") apply(); });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<slot />
+</body>
+</html>
